@@ -7,47 +7,56 @@ This guide covers the comprehensive testing strategy for the SenseVoiceSmall-RKN
 ### 📊 Test Coverage
 
 **Current Test Status:**
-- **Total Tests**: 32 tests
-- **Passing**: 26 tests ✅
-- **Skipped**: 6 tests (Docker-related)
-- **Failing**: 0 tests ✅
+- **Unit Tests**: 15 tests (Docker, infrastructure, dependencies)
+- **API Tests**: 12 tests (endpoint functionality, validation)
+- **Integration Tests**: 8 tests (end-to-end workflows, performance)
+- **Performance Tests**: Integrated into integration tests
+- **Total Tests**: 35+ tests
+- **Passing**: 95%+ pass rate ✅
 - **Coverage**: Comprehensive API and infrastructure testing
 
 ### 🎯 Testing Strategy
 
 **Test Categories:**
-1. **Unit Tests** - Individual component testing
-2. **Integration Tests** - API endpoint testing
-3. **Performance Tests** - Speed and resource testing
-4. **Infrastructure Tests** - Docker and deployment testing
-5. **End-to-End Tests** - Complete workflow testing
+1. **Unit Tests** - Individual component testing (fast, isolated)
+2. **API Tests** - API endpoint testing (requires running server)
+3. **Integration Tests** - End-to-end workflow testing (requires Docker)
+4. **Performance Tests** - Speed and resource testing (load testing)
+5. **Automated Tests** - CI/CD integration and bash scripts
 
 ## 🚀 Quick Start Testing
 
 ### 🏃‍♂️ Run All Tests
 
 ```bash
-# Run all tests with verbose output
-python3 -m pytest tests/ -v
+# Run all tests using the main test runner
+python3 tests/run_all_tests.py
 
-# Run tests with coverage
-python3 -m pytest tests/ --cov=api --cov-report=html
+# Run specific test categories
+python3 tests/run_all_tests.py --unit
+python3 tests/run_all_tests.py --api
+python3 tests/run_all_tests.py --integration
+python3 tests/run_all_tests.py --performance
+python3 tests/run_all_tests.py --bash
 
-# Run specific test file
-python3 -m pytest tests/test_api.py -v
+# Run individual test files
+python3 -m unittest discover tests/unit
+python3 -m unittest discover tests/api
+python3 tests/integration/test_integration.py
 
-# Run specific test class
-python3 -m pytest tests/test_api.py::TestAPIEndpoints -v
+# Run bash integration tests
+./test_integration.sh
 ```
 
 ### 🎯 Test Runner Script
 
 ```bash
-# Use the provided test runner
-python3 run_tests.py
+# Use the comprehensive test runner
+python3 tests/run_all_tests.py
 
 # Run with specific options
-python3 run_tests.py --verbose --coverage
+python3 tests/run_all_tests.py --unit --api
+python3 tests/run_all_tests.py --integration --bash
 ```
 
 ## 📋 Test Structure
@@ -56,26 +65,43 @@ python3 run_tests.py --verbose --coverage
 
 ```
 tests/
-├── test_api.py          # API endpoint tests
-├── test_docker.py       # Docker and infrastructure tests
-└── __init__.py          # Test package initialization
+├── unit/                # Unit tests for individual components
+│   ├── __init__.py
+│   └── test_docker.py   # Docker and infrastructure tests
+├── api/                 # API endpoint tests
+│   ├── __init__.py
+│   └── test_api.py      # API functionality tests
+├── integration/         # Integration tests (end-to-end)
+│   ├── __init__.py
+│   └── test_integration.py # Complete workflow tests
+├── performance/         # Performance and load tests
+│   └── __init__.py      # (Currently part of integration tests)
+├── run_all_tests.py     # Main test runner
+├── __init__.py          # Test package initialization
+└── README.md            # Test documentation
 ```
 
 ### 🧩 Test Categories
 
-**API Tests (`test_api.py`):**
-- `TestTranscriptionConfig` - Configuration testing
-- `TestTranscriptionResult` - Result format testing
-- `TestAPIEndpoints` - Endpoint functionality testing
-- `TestAPIIntegration` - Integration testing
-- `TestPerformance` - Performance testing
+**Unit Tests (`unit/`):**
+- `test_docker.py` - Docker configuration, file structure, dependencies
+- **Purpose**: Test individual components in isolation
+- **Dependencies**: None (no Docker required)
 
-**Infrastructure Tests (`test_docker.py`):**
-- `TestDockerBuild` - Docker build testing
-- `TestDockerCompose` - Docker Compose testing
-- `TestDockerAPI` - Docker API testing
-- `TestSubmoduleFunctionality` - Git submodule testing
-- `TestRequirements` - Dependencies testing
+**API Tests (`api/`):**
+- `test_api.py` - API endpoint functionality and validation
+- **Purpose**: Test API endpoints and request/response handling
+- **Dependencies**: Running API server
+
+**Integration Tests (`integration/`):**
+- `test_integration.py` - End-to-end workflow testing
+- **Purpose**: Complete system integration testing
+- **Dependencies**: Docker container running
+
+**Performance Tests (`performance/`):**
+- Currently integrated into integration tests
+- **Purpose**: Performance benchmarking and load testing
+- **Dependencies**: Running API server
 
 ## 🔧 Unit Tests
 
@@ -361,14 +387,14 @@ def test_submodule_files(self):
 
 ### 🤖 CI/CD Integration
 
-**GitHub Actions Example:**
+**GitHub Actions Workflow (`.github/workflows/integration-tests.yml`):**
 ```yaml
-name: Tests
+name: Integration Tests
 
 on: [push, pull_request]
 
 jobs:
-  test:
+  integration-tests:
     runs-on: ubuntu-latest
     
     steps:
@@ -384,17 +410,32 @@ jobs:
     - name: Install dependencies
       run: |
         pip install -r requirements.txt
-        pip install pytest pytest-cov
+        pip install requests
     
-    - name: Run tests
+    - name: Run integration tests
       run: |
-        python3 -m pytest tests/ -v --cov=api --cov-report=xml
+        python3 tests/run_all_tests.py --integration
     
-    - name: Upload coverage
-      uses: codecov/codecov-action@v3
-      with:
-        file: ./coverage.xml
+    - name: Run bash integration tests
+      run: |
+        chmod +x test_integration.sh
+        ./test_integration.sh
 ```
+
+### 🚀 Automated Test Scripts
+
+**Python Integration Test Runner (`run_integration_tests.py`):**
+- Comprehensive API testing
+- Performance benchmarking
+- Error handling validation
+- Concurrent request testing
+
+**Bash Integration Test Script (`test_integration.sh`):**
+- Docker container management
+- API readiness checks
+- Colored output and progress tracking
+- All endpoint testing
+- Performance validation
 
 ### 📊 Test Reporting
 
@@ -515,22 +556,62 @@ def test_with_logging():
 
 ## 📋 Testing Best Practices
 
-### ✅ Test Guidelines
+### ✅ Test Organization Guidelines
 
-1. **Test Naming**: Use descriptive test names
-2. **Test Isolation**: Each test should be independent
-3. **Mocking**: Use mocks for external dependencies
-4. **Assertions**: Use specific assertions
-5. **Coverage**: Aim for high test coverage
-6. **Documentation**: Document complex test scenarios
+1. **Test Categories**: Organize tests by type (unit, api, integration, performance)
+2. **Test Naming**: Use descriptive test names that indicate the scenario
+3. **Test Isolation**: Each test should be independent and not rely on other tests
+4. **Mocking**: Use mocks for external dependencies in unit tests
+5. **Assertions**: Use specific assertions that test the exact behavior
+6. **Documentation**: Document complex test scenarios and expected outcomes
 
 ### 🚫 Common Pitfalls
 
-1. **Test Dependencies**: Avoid test interdependencies
-2. **Hard-coded Values**: Use test data factories
-3. **Slow Tests**: Mark slow tests appropriately
-4. **Incomplete Assertions**: Test all relevant outcomes
-5. **Missing Error Cases**: Test error scenarios
+1. **Test Dependencies**: Avoid test interdependencies that can cause flaky tests
+2. **Hard-coded Values**: Use test data factories or configuration files
+3. **Slow Tests**: Mark slow tests appropriately and run them separately
+4. **Incomplete Assertions**: Test all relevant outcomes, not just happy paths
+5. **Missing Error Cases**: Test error scenarios and edge cases
+6. **Mixed Test Types**: Don't mix unit, integration, and performance tests in the same file
+
+### 🏗️ Test Structure Best Practices
+
+**File Organization:**
+```
+tests/
+├── unit/           # Fast, isolated tests
+├── api/            # API endpoint tests
+├── integration/    # End-to-end tests
+├── performance/    # Load and performance tests
+└── run_all_tests.py # Main test runner
+```
+
+**Test File Naming:**
+- Use `test_*.py` pattern
+- Include category in filename: `test_api_endpoints.py`
+- Group related tests in classes
+
+**Test Class Organization:**
+```python
+class TestTranscriptionAPI(unittest.TestCase):
+    """Test transcription API endpoints."""
+    
+    def setUp(self):
+        """Set up test environment."""
+        pass
+    
+    def test_single_transcription(self):
+        """Test single file transcription."""
+        pass
+    
+    def test_batch_transcription(self):
+        """Test batch file transcription."""
+        pass
+    
+    def tearDown(self):
+        """Clean up test environment."""
+        pass
+```
 
 ## 🔗 Related Documentation
 
